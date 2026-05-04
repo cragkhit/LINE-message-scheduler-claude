@@ -2,7 +2,6 @@ const express = require('express');
 const router = express.Router();
 const db = require('../db');
 const { sendTextMessage } = require('../lineClient');
-const { processPendingMessages } = require('../scheduler');
 
 // GET /api/messages
 router.get('/', (req, res) => {
@@ -25,7 +24,7 @@ router.get('/:id', (req, res) => {
   }
 });
 
-// POST /api/messages — create a scheduled message
+// POST /api/messages — create a scheduled message or send immediately
 router.post('/', async (req, res) => {
   const { recipient_id, recipient_name, recipient_type, message, scheduled_at, send_now } = req.body;
 
@@ -43,19 +42,32 @@ router.post('/', async (req, res) => {
   }
 
   if (send_now) {
-    // Send immediately
+    // 1. Attempt the LINE API call first.
     try {
       await sendTextMessage(recipient_id.trim(), recipient_type, message.trim());
-      const now = new Date().toISOString();
+    } catch (err) {
+      const errorMsg = err.originalError?.response?.data?.message || err.message;
+      return res.status(502).json({ success: false, error: `Failed to send: ${errorMsg}` });
+    }
+
+    // 2. Message delivered — persist the record independently.
+    //    A DB failure here must not be reported as a send failure because the
+    //    user already received the message; retrying would cause a duplicate.
+    const now = new Date().toISOString();
+    try {
       const record = db.createMessage(
         recipient_id.trim(), recipient_name.trim(), recipient_type,
         message.trim(), now
       );
       db.updateMessageStatus(record.id, 'sent', now, null);
       return res.status(201).json({ success: true, data: db.getMessageById(record.id) });
-    } catch (err) {
-      const errorMsg = err.originalError?.response?.data?.message || err.message;
-      return res.status(502).json({ success: false, error: `Failed to send: ${errorMsg}` });
+    } catch (dbErr) {
+      console.error('DB write failed after successful LINE send:', dbErr.message);
+      return res.status(201).json({
+        success: true,
+        data: null,
+        warning: 'Message was delivered but could not be saved to the database.',
+      });
     }
   }
 

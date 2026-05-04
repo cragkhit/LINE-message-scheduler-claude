@@ -9,7 +9,8 @@ A web application to schedule and send messages to LINE friends and chat groups 
 - **Contacts manager** — save LINE IDs with friendly names
 - **Dashboard** with live stats (pending / sent / failed counts)
 - **Send now** option to deliver immediately
-- Auto-retries on failure are logged with error details
+- Automatic retry on failure — up to 3 attempts with exponential backoff (5 / 10 / 20 min); permanently failed messages are flagged in the dashboard
+- API key protection (`ADMIN_API_KEY`) to prevent unauthorized use on public deployments
 
 ## Setup
 
@@ -40,6 +41,42 @@ For development with auto-reload:
 ```bash
 npm run dev
 ```
+
+## Free Deployment
+
+### Option A — Railway (recommended, persistent data)
+
+1. Push this repo to GitHub
+2. Go to [railway.app](https://railway.app) → **New Project** → **Deploy from GitHub repo**
+3. Select this repository
+4. Click **Variables** → add `LINE_CHANNEL_ACCESS_TOKEN`
+5. Railway auto-detects Node.js and deploys — you get a public URL instantly
+
+Railway gives $5 free credit/month (enough for a low-traffic app). Data persists across redeploys.
+
+### Option B — Render (free tier, data resets on redeploy)
+
+1. Push this repo to GitHub
+2. Go to [render.com](https://render.com) → **New** → **Web Service** → connect your repo
+3. Render auto-reads `render.yaml` — just click **Create Web Service**
+4. Under **Environment**, add `LINE_CHANNEL_ACCESS_TOKEN`
+5. Deploy — you get a `*.onrender.com` URL
+
+> **Note:** Render's free tier uses an ephemeral filesystem. The SQLite database resets whenever the service redeploys. Contacts and message history will be lost on each deploy. Fine for demos; use Railway for persistence.
+
+### Option C — Fly.io (free, SQLite persists via volume)
+
+```bash
+# Install flyctl: https://fly.io/docs/hands-on/install-flyctl/
+fly auth signup
+fly launch          # auto-detects Node.js, creates fly.toml
+fly volumes create data --size 1   # persistent 1 GB volume
+# Edit fly.toml to mount /data, then set DB path in .env: DB_PATH=/data/scheduler.db
+fly secrets set LINE_CHANNEL_ACCESS_TOKEN=your_token
+fly deploy
+```
+
+---
 
 ## How to find LINE IDs
 

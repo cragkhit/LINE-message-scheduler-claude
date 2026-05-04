@@ -3,6 +3,7 @@ const state = {
   messages: [],
   contacts: [],
   confirmCallback: null,
+  apiKey: sessionStorage.getItem('apiKey') || '',
 };
 
 /* ---- API helpers ---- */
@@ -11,11 +12,28 @@ async function api(method, path, body) {
     method,
     headers: { 'Content-Type': 'application/json' },
   };
+  if (state.apiKey) opts.headers['X-Api-Key'] = state.apiKey;
   if (body) opts.body = JSON.stringify(body);
   const res = await fetch('/api' + path, opts);
+
+  if (res.status === 401) {
+    showApiKeyPrompt();
+    throw new Error('Authentication required');
+  }
+
   const json = await res.json();
   if (!json.success) throw new Error(json.error || 'Request failed');
   return json;
+}
+
+function showApiKeyPrompt() {
+  const key = window.prompt('This server requires an API key. Enter your ADMIN_API_KEY:');
+  if (key) {
+    state.apiKey = key.trim();
+    sessionStorage.setItem('apiKey', state.apiKey);
+    // Retry by reloading the current page section
+    navigateTo(document.querySelector('.page.active')?.id?.replace('page-', '') || 'dashboard');
+  }
 }
 
 const GET = (path) => api('GET', path);
@@ -106,6 +124,10 @@ async function checkLineStatus() {
     const data = await fetch('/api/health').then(r => r.json());
     const dot = document.getElementById('lineStatusDot');
     const text = document.getElementById('lineStatusText');
+
+    // If server requires an API key and we don't have one yet, prompt early.
+    if (data.authRequired && !state.apiKey) showApiKeyPrompt();
+
     if (data.line && data.line.valid) {
       dot.className = 'status-dot ok';
       const name = data.line.botInfo?.displayName || 'Connected';

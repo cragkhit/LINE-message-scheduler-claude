@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: line-message-scheduler
+    env: node
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: LINE_CHANNEL_ACCESS_TOKEN
+        sync: false
+      - key: NODE_ENV
+        value: production
