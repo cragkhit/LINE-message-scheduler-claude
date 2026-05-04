@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LINE Message Scheduler</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24"><path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63h2.386c.349 0 .63.285.63.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63.349 0 .631.285.631.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.281.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/></svg>
+      </div>
+      <div class="logo-text">LINE Scheduler<span>Message Automation</span></div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-page="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </button>
+      <button class="nav-item" data-page="messages">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Messages
+      </button>
+      <button class="nav-item" data-page="contacts">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Contacts
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="token-status">
+        <div class="status-dot" id="lineStatusDot"></div>
+        <span id="lineStatusText">Checking LINE…</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+
+    <!-- ===== DASHBOARD PAGE ===== -->
+    <div id="page-dashboard" class="page active">
+      <div class="topbar">
+        <div>
+          <div class="topbar-title">Dashboard</div>
+          <div class="topbar-subtitle">Overview of your scheduled messages</div>
+        </div>
+        <button class="btn btn-primary" id="dashNewMessageBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          New Message
+        </button>
+      </div>
+      <div class="content">
+        <div class="stats-row" id="statsRow">
+          <div class="stat-card">
+            <div class="stat-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+            <div class="stat-info"><div class="stat-value" id="statTotal">—</div><div class="stat-label">Total Messages</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon yellow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+            <div class="stat-info"><div class="stat-value" id="statPending">—</div><div class="stat-label">Pending</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div>
+            <div class="stat-info"><div class="stat-value" id="statSent">—</div><div class="stat-label">Sent</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+            <div class="stat-info"><div class="stat-value" id="statFailed">—</div><div class="stat-label">Failed</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Recent Messages</div>
+              <div class="card-subtitle">Last 10 scheduled messages</div>
+            </div>
+            <button class="btn btn-ghost btn-sm" id="dashRefreshBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+              Refresh
+            </button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr>
+                <th>Recipient</th>
+                <th>Message</th>
+                <th>Scheduled For</th>
+                <th>Status</th>
+              </tr></thead>
+              <tbody id="dashMessagesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== MESSAGES PAGE ===== -->
+    <div id="page-messages" class="page">
+      <div class="topbar">
+        <div>
+          <div class="topbar-title">Messages</div>
+          <div class="topbar-subtitle">All scheduled and sent messages</div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <select id="msgFilterStatus" style="width:auto;padding:8px 12px;font-size:13px">
+            <option value="">All statuses</option>
+            <option value="pending">Pending</option>
+            <option value="sent">Sent</option>
+            <option value="failed">Failed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+          <button class="btn btn-primary" id="msgNewBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            New Message
+          </button>
+        </div>
+      </div>
+      <div class="content">
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr>
+                <th>Recipient</th>
+                <th>Type</th>
+                <th>Message</th>
+                <th>Scheduled For</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr></thead>
+              <tbody id="messagesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== CONTACTS PAGE ===== -->
+    <div id="page-contacts" class="page">
+      <div class="topbar">
+        <div>
+          <div class="topbar-title">Contacts</div>
+          <div class="topbar-subtitle">Manage LINE recipients</div>
+        </div>
+        <button class="btn btn-primary" id="contactNewBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Contact
+        </button>
+      </div>
+      <div class="content">
+        <div class="alert alert-info mb-16">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <div><strong>How to find LINE IDs:</strong> For users — they must first send a message to your LINE Bot; capture the <code>userId</code> from the webhook event. For groups — add your bot to the group and capture the <code>groupId</code> from a webhook event.</div>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr>
+                <th>Name</th>
+                <th>LINE ID</th>
+                <th>Type</th>
+                <th>Added</th>
+                <th>Actions</th>
+              </tr></thead>
+              <tbody id="contactsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Toast container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ===== NEW MESSAGE MODAL ===== -->
+<div class="modal-backdrop" id="messageModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Schedule a Message</div>
+      <button class="modal-close" id="closeMessageModal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Recipient <span class="required">*</span></label>
+        <div class="contact-picker">
+          <select id="msgContactSelect">
+            <option value="">— Choose from contacts —</option>
+          </select>
+          <span class="text-muted text-sm" style="align-self:center;white-space:nowrap">or type below</span>
+        </div>
+        <div style="margin-top:8px;display:grid;grid-template-columns:1fr auto;gap:8px">
+          <input type="text" id="msgRecipientId" placeholder="U1234… / C1234… / R1234…">
+          <select id="msgRecipientType" style="width:100px">
+            <option value="user">User</option>
+            <option value="group">Group</option>
+            <option value="room">Room</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-top:8px;margin-bottom:0">
+          <input type="text" id="msgRecipientName" placeholder="Display name (for your records)">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Message <span class="required">*</span> <span class="hint">(max 5000 chars)</span></label>
+        <textarea id="msgText" rows="4" placeholder="Type your message here…" maxlength="5000"></textarea>
+        <div class="char-counter" id="msgCharCount">0 / 5000</div>
+      </div>
+
+      <div class="form-group">
+        <label class="toggle-group" style="cursor:pointer">
+          <input type="checkbox" id="msgSendNow" style="width:auto">
+          <span class="toggle-label">Send immediately</span>
+        </label>
+      </div>
+
+      <div class="form-group" id="scheduleGroup">
+        <label>Scheduled Date & Time <span class="required">*</span></label>
+        <input type="datetime-local" id="msgScheduledAt">
+        <div class="form-hint">All times are in your browser's local timezone.</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" id="cancelMessageModal">Cancel</button>
+      <button class="btn btn-primary" id="submitMessageBtn">Schedule Message</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CONTACT MODAL ===== -->
+<div class="modal-backdrop" id="contactModal">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-header">
+      <div class="modal-title" id="contactModalTitle">Add Contact</div>
+      <button class="modal-close" id="closeContactModal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="contactEditId">
+      <div class="form-group">
+        <label>Display Name <span class="required">*</span></label>
+        <input type="text" id="contactName" placeholder="e.g. John Doe / Team Chat">
+      </div>
+      <div class="form-group">
+        <label>LINE ID <span class="required">*</span></label>
+        <input type="text" id="contactLineId" placeholder="Uc4af4980629…">
+        <div class="form-hint">User IDs start with <code>U</code>, groups with <code>C</code>, rooms with <code>R</code>.</div>
+      </div>
+      <div class="form-group">
+        <label>Type <span class="required">*</span></label>
+        <select id="contactType">
+          <option value="user">User</option>
+          <option value="group">Group</option>
+          <option value="room">Room</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" id="cancelContactModal">Cancel</button>
+      <button class="btn btn-primary" id="submitContactBtn">Save Contact</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== DELETE CONFIRM MODAL ===== -->
+<div class="modal-backdrop" id="confirmModal">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-header">
+      <div class="modal-title" id="confirmTitle">Confirm</div>
+      <button class="modal-close" id="closeConfirmModal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p id="confirmMessage" style="font-size:14px;color:var(--text-muted)"></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" id="cancelConfirm">Cancel</button>
+      <button class="btn btn-danger" id="doConfirm">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script src="/js/app.js"></script>
+</body>
+</html>
